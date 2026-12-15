@@ -1,5 +1,35 @@
 # Troubleshooting
 
+## The preview shows raw JSON, a blank page, or won't load
+
+There are two ways to open the app, and they behave differently:
+
+| URL | Serves | Use it for |
+|---|---|---|
+| `http://localhost:5173` | Vite dev server (live reload) | Development — edits appear instantly |
+| `http://localhost:8000` | Built app from `frontend/dist` **plus** the API | The simplest preview / "production mode" |
+
+**If a preview shows a wall of JSON**, it is pointing at the API port. Since `backend/app/main.py`
+now serves the built frontend at `/` whenever `frontend/dist` exists, port 8000 shows the actual
+app — the JSON moved to `/api/info`.
+
+If the app on port 8000 looks out of date, rebuild it:
+
+```bash
+cd frontend && npm run build
+```
+
+The dev server (5173) is unaffected by the build; it always compiles from `src/`.
+
+**If both ports fail**, the servers aren't running:
+
+```bash
+cd backend && uvicorn app.main:app --host 0.0.0.0 --port 8000     # terminal 1
+cd frontend && npm run dev                                        # terminal 2
+```
+
+Check: `curl localhost:8000/api/health` and `curl -I localhost:5173`.
+
 ## "Login succeeds but I'm immediately sent back" / 401 errors
 
 The signature in the backend log is:

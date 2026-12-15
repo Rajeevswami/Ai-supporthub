@@ -105,6 +105,8 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 The database and demo accounts are created automatically on first start.
 
 ### 2. Frontend
+
+**Option A — dev server (live reload), recommended while coding**
 ```bash
 cd frontend
 npm install
@@ -113,14 +115,23 @@ npm run dev
 - App: http://localhost:5173 — **opens on the login page**
 - `/api` is proxied to the backend, so no CORS config needed in dev
 
+**Option B — single port (build once, served by FastAPI)**
+```bash
+cd frontend && npm install && npm run build
+```
+- App: http://localhost:8000 — the backend serves `frontend/dist` at `/` and the API under `/api`
+- Useful for previews, demos and deployment (only one service to host)
+- Rebuild after changing `src/`; the JSON API summary lives at `/api/info`
+
 ### 3. Verify everything
 ```bash
 cd frontend && npm run smoke
 ```
-38 assertions across three suites:
+45 assertions across four suites:
 - `smoke:login` — protected routes redirect, JWT issued, wrong password 401
 - `smoke:customer` — panel renders live data, tickets listed, AI triage correct, rating rules enforced, answers cite sources
 - `smoke:session` — the session survives a browser that blocks localStorage (the "logged in but 401" bug)
+- `smoke:boot` — the app boots from `main.jsx` with no uncaught errors (catches blank-page bugs)
 
 Troubleshooting: [docs/troubleshooting.md](docs/troubleshooting.md)
 

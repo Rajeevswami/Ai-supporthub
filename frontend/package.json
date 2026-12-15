@@ -7,9 +7,10 @@
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 5173",
-    "smoke": "node scripts/smoke-login.mjs && node scripts/smoke-customer.mjs && node scripts/smoke-session.mjs",
+    "smoke": "node scripts/smoke-boot.mjs && node scripts/smoke-login.mjs && node scripts/smoke-customer.mjs && node scripts/smoke-session.mjs",
     "smoke:customer": "node scripts/smoke-customer.mjs",
-    "smoke:session": "node scripts/smoke-session.mjs"
+    "smoke:session": "node scripts/smoke-session.mjs",
+    "smoke:boot": "node scripts/smoke-boot.mjs"
   },
   "dependencies": {
     "axios": "^1.7.9",
