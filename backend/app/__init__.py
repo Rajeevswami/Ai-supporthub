@@ -1,0 +1,1 @@
+"""AI SupportHub application package."""
