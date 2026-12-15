@@ -1,16 +1,23 @@
 # AI SupportHub — Roadmap
 
 1. ✅ Phase 1 – Project Setup
-2. 🟡 Phase 2 – Database Design + Auth
-   - ✅ `users` table (SQLAlchemy), roles customer/agent/admin
-   - ✅ bcrypt password hashing, JWT login, `/auth/me`
-   - ✅ Login page gates the whole app
-   - ⬜ `tickets`, `messages`, `knowledge_documents`, `ratings`, `ai_logs` tables
-   - ⬜ ER diagram + MySQL migration
-3. ⬜ Phase 3 – Backend Development (ticket CRUD, assignment, agent/admin endpoints)
-4. ⬜ Phase 4 – Frontend Development (customer / agent / admin dashboards)
+2. ✅ Phase 2 – Database Design + Auth
+   - ✅ `users` (roles), `tickets`, `messages`, `conversations`, `ticket_ratings`,
+     `knowledge_documents`
+   - ✅ bcrypt hashing, JWT login, `/auth/me`, login gate
+   - ⬜ ER diagram + MySQL migration script
+3. ✅ Phase 3 – Backend Development (ticket CRUD, AI triage, ownership + role guards)
+4. 🟡 Phase 4 – Frontend Development
+   - ✅ Customer panel: AI chat, tickets, status, history, ratings
+   - ⬜ Agent panel: ticket queue, reply, assign, resolve, AI suggestions
+   - ⬜ Admin panel: users, knowledge base, analytics, AI monitoring
 5. ⬜ Phase 5 – Real-Time Chat (WebSockets + notifications)
-6. ⬜ Phase 6 – AI Integration (chatbot, RAG, sentiment, classification, suggestions)
+6. 🟡 Phase 6 – AI Integration
+   - ✅ Knowledge-base retrieval (BM25-lite), grounded answers with sources
+   - ✅ Sentiment analysis, ticket classification, priority detection
+   - ✅ Human handover with AI conversation summary
+   - ✅ Ollama adapter (auto-falls back when no model is running)
+   - ⬜ Embeddings + vector store, AI reply suggestions for agents, conversation summaries in agent UI
 7. ⬜ Phase 7 – Testing and Security (rate limiting, refresh tokens, permission tests)
 8. ⬜ Phase 8 – Deployment + GitHub publish
 

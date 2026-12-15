@@ -66,3 +66,26 @@ export async function fetchHealth() {
 }
 
 export default api
+
+// ---- Tickets ----
+export const ticketsApi = {
+  stats: () => api.get('/tickets/stats/summary').then((r) => r.data),
+  list: (status) => api.get('/tickets', { params: status ? { status } : {} }).then((r) => r.data),
+  get: (id) => api.get(`/tickets/${id}`).then((r) => r.data),
+  create: (payload) => api.post('/tickets', payload).then((r) => r.data),
+  addMessage: (id, content) => api.post(`/tickets/${id}/messages`, { content }).then((r) => r.data),
+  setStatus: (id, status) => api.patch(`/tickets/${id}/status`, { status }).then((r) => r.data),
+  rate: (id, rating, comment) =>
+    api.post(`/tickets/${id}/rating`, { rating, comment }).then((r) => r.data),
+}
+
+// ---- AI assistant ----
+export const chatApi = {
+  list: () => api.get('/conversations').then((r) => r.data),
+  get: (id) => api.get(`/conversations/${id}`).then((r) => r.data),
+  start: (firstMessage) =>
+    api.post('/conversations', { first_message: firstMessage ?? null }).then((r) => r.data),
+  send: (id, content) => api.post(`/conversations/${id}/messages`, { content }).then((r) => r.data),
+  escalate: (id) => api.post(`/conversations/${id}/escalate`).then((r) => r.data),
+  remove: (id) => api.delete(`/conversations/${id}`).then((r) => r.data),
+}

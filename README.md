@@ -2,16 +2,17 @@
 
 An **AI-powered customer support platform** — customers chat with an AI assistant, create support tickets, get instant answers, and connect with human agents whenever necessary.
 
-> **Status: Login gate + authentication working** ✅ (Phase 1 complete, Phase 2 auth slice done)
-> The login page is the first thing that opens — every panel is behind it.
+> **Status: Customer panel is fully working** ✅ — AI chat, tickets, status tracking,
+> conversation history and ratings are live. Login gates every panel.
+> Agent and Admin panels are next.
 
 ## Three Panels
 
 | Panel | What it does | Who can open it |
 |---|---|---|
-| **Customer** | Chat with AI, create tickets, track status, history, rate support | customer, agent, admin |
-| **Agent** | Incoming tickets, real-time chat, AI reply suggestions, assign/resolve, escalate | agent, admin |
-| **Admin** | Manage users, conversations, knowledge base, analytics, AI performance, roles | admin |
+| **Customer** | **✅ Working** — AI chat, create tickets, track status, history, rate support | customer, agent, admin |
+| **Agent** | 🚧 Next — incoming tickets, real-time chat, AI reply suggestions, assign/resolve | agent, admin |
+| **Admin** | 🚧 Next — manage users, conversations, knowledge base, analytics, roles | admin |
 
 ## Sign in (demo accounts)
 
@@ -25,6 +26,22 @@ The database seeds three accounts on first run. Password for all: **`Password@12
 
 On the login page, click a demo card to fill the form, then press **Sign in**.
 New sign-ups via **Create account** always become customers — agent/admin accounts are issued by an admin.
+
+## Customer panel
+
+Everything in the Customer panel is live:
+
+- **AI Assistant** — answers retrieved from a 10-article knowledge base, with sources cited.
+  "Talk to a human" escalates the chat into a ticket with an AI summary.
+- **Tickets** — create, view status, reply in the thread. The AI sets category, priority and
+  sentiment on creation, e.g. *"charged twice … unacceptable"* → `billing` · `high` · `negative`.
+- **History** — every AI conversation is saved and reopenable.
+- **Ratings** — 1–5 stars + comment once a ticket is resolved.
+
+Works with **zero AI setup**: if Ollama isn't running, answers come from the knowledge base
+directly. Start Ollama and the same endpoint returns generated replies.
+
+See [docs/customer-panel.md](docs/customer-panel.md).
 
 ## Advanced AI Features (Phase 6)
 
@@ -47,11 +64,11 @@ AI-SupportHub/
 ├── backend/
 │   ├── app/
 │   │   ├── core/        # config, database, security (bcrypt + JWT), deps
-│   │   ├── models/      # User (tickets/messages come in Phase 2)
+│   │   ├── models/      # User, Ticket, Message, Conversation, Rating, Knowledge
 │   │   ├── schemas/     # Pydantic request/response models
 │   │   ├── routes/      # /auth, /health
 │   │   ├── services/    # business logic + demo seeding
-│   │   ├── ai/          # chatbot, RAG, sentiment (Phase 6)
+│   │   ├── ai/          # assistant, knowledge retrieval, Ollama adapter
 │   │   └── main.py
 │   ├── Dockerfile
 │   └── requirements.txt
@@ -60,7 +77,8 @@ AI-SupportHub/
 │   ├── src/
 │   │   ├── context/     # AuthContext (session, login, logout)
 │   │   ├── components/  # Navbar, ProtectedRoute
-│   │   ├── pages/       # Login, Home, Customer, Agent, Admin
+│   │   ├── pages/       # Login, Home, Customer (live), Agent, Admin
+│   │   ├── components/customer/   # AiAssistant, TicketsView, TicketDetail
 │   │   ├── layouts/
 │   │   └── services/    # axios client + token handling
 │   ├── netlify.toml
@@ -95,11 +113,13 @@ npm run dev
 - App: http://localhost:5173 — **opens on the login page**
 - `/api` is proxied to the backend, so no CORS config needed in dev
 
-### 3. Verify the login gate
+### 3. Verify everything
 ```bash
 cd frontend && npm run smoke
 ```
-Runs 11 checks: protected routes redirect to `/login`, real login returns a JWT, wrong passwords get 401.
+29 assertions: the login gate (protected routes redirect, JWT issued, wrong password 401) and the
+Customer panel (renders live data, lists tickets, AI triage correct, rating rules enforced,
+knowledge-base answers cite sources).
 
 ## API
 
@@ -108,6 +128,17 @@ Runs 11 checks: protected routes redirect to `/login`, real login returns a JWT,
 | `POST` | `/api/auth/register` | — | Create a customer account, returns JWT |
 | `POST` | `/api/auth/login` | — | Email + password → JWT |
 | `GET` | `/api/auth/me` | Bearer | Restore session / current profile |
+| `POST` | `/api/tickets` | Bearer | Create ticket (AI triage) |
+| `GET` | `/api/tickets` | Bearer | List tickets (own / all for staff) |
+| `GET` | `/api/tickets/{id}` | Bearer | Ticket + thread |
+| `POST` | `/api/tickets/{id}/messages` | Bearer | Reply in thread |
+| `PATCH` | `/api/tickets/{id}/status` | Staff | Change status |
+| `POST` | `/api/tickets/{id}/rating` | Bearer | Rate a resolved ticket |
+| `GET` | `/api/tickets/stats/summary` | Bearer | Dashboard counters |
+| `POST` | `/api/conversations` | Bearer | Start AI chat |
+| `GET` | `/api/conversations` | Bearer | Chat history |
+| `POST` | `/api/conversations/{id}/messages` | Bearer | Message the AI |
+| `POST` | `/api/conversations/{id}/escalate` | Bearer | Human handover |
 | `GET` | `/api/health` | — | Service health |
 
 ## Publishing
@@ -117,9 +148,9 @@ See **[docs/deployment.md](docs/deployment.md)** — push to GitHub, then deploy
 ## Roadmap
 
 1. ✅ Phase 1 – Project Setup
-2. 🟡 Phase 2 – Database & Auth (users table + JWT login done; tickets/messages/knowledge next)
-3. ⬜ Phase 3 – Backend Development (ticket APIs, roles)
-4. ⬜ Phase 4 – Frontend Development (dashboards)
+2. ✅ Phase 2 – Database (users, tickets, messages, conversations, ratings, knowledge)
+3. ✅ Phase 3 – Backend (ticket APIs, AI triage, ownership rules, role guards)
+4. 🟡 Phase 4 – Frontend (✅ Customer panel; ⬜ Agent & Admin panels)
 5. ⬜ Phase 5 – Real-Time Chat (WebSockets)
 6. ⬜ Phase 6 – AI Integration (chatbot, RAG, sentiment, suggestions)
 7. ⬜ Phase 7 – Testing and Security
