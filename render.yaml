@@ -1,0 +1,28 @@
+# One-click deploy of the FastAPI backend on Render (free tier).
+# Render reads this file automatically when you connect the repository.
+services:
+  - type: web
+    name: ai-supporthub-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      # Generate with: python -c "import secrets; print(secrets.token_urlsafe(48))"
+      - key: SECRET_KEY
+        generateValue: true
+      # Set this to your deployed frontend URL, e.g. https://ai-supporthub.vercel.app
+      - key: CORS_ORIGINS
+        sync: false
+      # SQLite works for demos but resets on redeploy.
+      # For persistent data, swap in a MySQL URL (e.g. PlanetScale, Railway, Aiven):
+      - key: DATABASE_URL
+        value: sqlite:///./ai_supporthub.db
+      - key: SEED_DEMO_USERS
+        value: "true"

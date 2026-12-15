@@ -17,3 +17,7 @@ dist/
 
 # OS
 Thumbs.db
+
+# Database
+*.db
+*.sqlite3
