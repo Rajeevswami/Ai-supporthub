@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { homePathForRole, useAuth } from '../context/AuthContext.jsx'
-import { apiErrorMessage } from '../services/api.js'
+import { useAuth } from '../context/AuthContext.jsx'
+import { homePathForRole } from '../utils/roles.js'
+import { apiErrorMessage, tokenStore } from '../services/api.js'
 
 const DEMO_ACCOUNTS = [
   { label: 'Admin', email: 'admin@supporthub.dev', role: 'Full control' },
@@ -17,7 +18,7 @@ const FEATURES = [
 ]
 
 export default function Login() {
-  const { login, register, user, loading: sessionLoading } = useAuth()
+  const { login, register, user, loading: sessionLoading, notice, clearNotice } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -152,6 +153,16 @@ export default function Login() {
             ))}
           </div>
 
+          {notice && !error && (
+            <div className="mt-6 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              <span aria-hidden>⚠️</span>
+              <span className="flex-1">{notice}</span>
+              <button type="button" onClick={clearNotice} className="font-semibold underline">
+                dismiss
+              </button>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {mode === 'register' && (
               <div>
@@ -261,6 +272,11 @@ export default function Login() {
               Click a card to fill the form, then press Sign in.
             </p>
           </div>
+
+          <p className="mt-6 text-center text-[11px] text-slate-400">
+            build {typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev'}
+            {tokenStore.storageBlocked() ? ' · storage blocked — session kept in memory' : ''}
+          </p>
         </div>
       </main>
     </div>

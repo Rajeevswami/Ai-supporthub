@@ -117,9 +117,12 @@ npm run dev
 ```bash
 cd frontend && npm run smoke
 ```
-29 assertions: the login gate (protected routes redirect, JWT issued, wrong password 401) and the
-Customer panel (renders live data, lists tickets, AI triage correct, rating rules enforced,
-knowledge-base answers cite sources).
+38 assertions across three suites:
+- `smoke:login` — protected routes redirect, JWT issued, wrong password 401
+- `smoke:customer` — panel renders live data, tickets listed, AI triage correct, rating rules enforced, answers cite sources
+- `smoke:session` — the session survives a browser that blocks localStorage (the "logged in but 401" bug)
+
+Troubleshooting: [docs/troubleshooting.md](docs/troubleshooting.md)
 
 ## API
 

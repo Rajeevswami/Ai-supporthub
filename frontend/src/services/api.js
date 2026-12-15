@@ -1,11 +1,67 @@
 import axios from 'axios'
 
-const TOKEN_KEY = 'supporthub_token'
+const STORAGE_KEY = 'supporthub_token'
+
+/* ---------------------------------------------------------------------------
+ * Token storage.
+ *
+ * The token is kept in memory as the source of truth and mirrored into
+ * localStorage as a best-effort convenience (so a refresh keeps you signed in).
+ *
+ * Why: in embedded/iframe previews and private-mode browsers, localStorage can
+ * be blocked or partitioned per load. When that happens a token written at
+ * login is not readable a moment later, requests go out with no Authorization
+ * header, and the API answers 401 — which looks like "login is broken".
+ * Keeping it in memory makes the session immune to that.
+ * ------------------------------------------------------------------------- */
+
+function safeRead() {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
+function safeWrite(token) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, token)
+    return true
+  } catch {
+    return false
+  }
+}
+
+function safeClear() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    /* nothing we can do */
+  }
+}
+
+let memoryToken = safeRead()
 
 export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  get: () => memoryToken || safeRead(),
+  set: (token) => {
+    memoryToken = token
+    safeWrite(token)
+  },
+  clear: () => {
+    memoryToken = null
+    safeClear()
+  },
+  /** True when the browser refuses to persist the token (private mode / sandbox). */
+  storageBlocked: () => {
+    try {
+      window.localStorage.setItem('__probe__', '1')
+      window.localStorage.removeItem('__probe__')
+      return false
+    } catch {
+      return true
+    }
+  },
 }
 
 const api = axios.create({
@@ -16,17 +72,33 @@ const api = axios.create({
 // Attach the JWT to every request
 api.interceptors.request.use((config) => {
   const token = tokenStore.get()
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (token) {
+    config.headers = config.headers || {}
+    config.headers.Authorization = `Bearer ${token}`
+  }
   return config
 })
 
-// If a request fails because the token expired, tell the app to log out.
-// AuthContext listens for this event — no hard page reloads.
+// A 401 anywhere (except while signing in) means the session is dead.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && tokenStore.get()) {
-      window.dispatchEvent(new Event('auth:unauthorized'))
+    const status = error.response?.status
+    const url = error.config?.url || ''
+    const isSignInCall = url.includes('/auth/login') || url.includes('/auth/register')
+
+    if (status === 401 && !isSignInCall) {
+      const hadToken = !!tokenStore.get()
+      tokenStore.clear()
+      window.dispatchEvent(
+        new CustomEvent('auth:unauthorized', {
+          detail: {
+            // Tells the UI which message to show. `no-token` means the browser
+            // never sent a credential — usually blocked storage or a stale tab.
+            reason: hadToken ? 'expired' : 'no-token',
+          },
+        }),
+      )
     }
     return Promise.reject(error)
   },
@@ -65,8 +137,6 @@ export async function fetchHealth() {
   return data
 }
 
-export default api
-
 // ---- Tickets ----
 export const ticketsApi = {
   stats: () => api.get('/tickets/stats/summary').then((r) => r.data),
@@ -89,3 +159,5 @@ export const chatApi = {
   escalate: (id) => api.post(`/conversations/${id}/escalate`).then((r) => r.data),
   remove: (id) => api.delete(`/conversations/${id}`).then((r) => r.data),
 }
+
+export default api
